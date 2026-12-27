@@ -154,7 +154,7 @@ function levelOf(name) {
   const n = name.toLowerCase();
   // Pro-Am divisions mention a level ("Pro-Am ... Intermediate ...") but
   // belong in Other, so check for them before the level keywords.
-  if (/pro-?\s?am/.test(n)) return "Other";
+  if (/pro[-\s/]*am\b/.test(n)) return "Other";
   for (const lvl of LEVEL_ORDER) {
     if (LEVEL_KEYWORDS[lvl].some((k) => n.includes(k))) return lvl;
   }

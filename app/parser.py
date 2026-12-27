@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
+from datetime import date, datetime
 
 from bs4 import BeautifulSoup
 
@@ -46,6 +47,18 @@ class Division:
     rows: list[CompetitorRow] = field(default_factory=list)
 
 
+def _start_date(dates: str, year: int) -> date | None:
+    """First day of a range like "July 30-Aug 2, 2026", for sorting. Uses the
+    index's year because the labels themselves sometimes have it wrong."""
+    m = re.match(r"([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})", dates)
+    if not m:
+        return None
+    try:
+        return datetime.strptime(f"{m.group(1)} {m.group(2)} {year}", "%b %d %Y").date()
+    except ValueError:
+        return None
+
+
 def parse_year_index(html: str, year: int) -> list[Event]:
     soup = BeautifulSoup(html, "html.parser")
     events: list[Event] = []
@@ -69,7 +82,8 @@ def parse_year_index(html: str, year: int) -> list[Event]:
             slug = m.group(1)
             pages.append(EventPage(file=m.group(2), label=a.get_text(strip=True)))
         if slug and pages:
-            events.append(Event(slug=slug, name=name.strip(), dates=dates.strip(), pages=pages))
+            events.append(Event(slug=slug, name=name.strip(), dates=dates.strip(), pages=pages,
+                                start=_start_date(dates.strip(), year)))
     return events
 
 
