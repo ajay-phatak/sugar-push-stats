@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel
 
 
@@ -11,6 +13,9 @@ class Event(BaseModel):
     name: str
     dates: str
     pages: list[EventPage]
+    source: str = "eepro.com"
+    start: date | None = None
+    end: date | None = None
 
 
 class DeviationPoint(BaseModel):
